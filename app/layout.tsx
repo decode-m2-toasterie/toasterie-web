@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Toasterie",
+  title: { default: "Toasterie", template: "%s · Toasterie" },
   description: "Back-office d’approvisionnement — La Toasterie",
 };
 

@@ -15,7 +15,7 @@ export const providers = {
 };
 
 export const auth = getAuth(app);
-export const functions = getFunctions(app);
+export const functions = getFunctions(app, "europe-west9");
 
 if (process.env.NEXT_PUBLIC_DEV === "true") {
   connectAuthEmulator(auth, process.env.NEXT_PUBLIC_DEV_AUTH_EMULATOR_URL!);

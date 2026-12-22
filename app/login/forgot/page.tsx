@@ -32,15 +32,15 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-[#f5f5f5] px-4 py-12">
-      <div className="flex w-full max-w-[480px] flex-col gap-6 border border-[#c2c2c2] bg-white p-8">
-        <p className="text-[32px] font-bold leading-10 text-[#292929]">
+    <div className="flex flex-1 items-center justify-center bg-background px-4 py-12">
+      <div className="flex w-full max-w-[480px] flex-col gap-6 border border-border bg-surface p-8">
+        <p className="text-[32px] font-bold leading-10 text-foreground">
           Toasterie
         </p>
-        <h1 className="text-2xl font-semibold leading-10 text-[#292929]">
+        <h1 className="text-2xl font-semibold leading-10 text-foreground">
           {sent ? "Lien envoyé" : "Mot de passe oublié"}
         </h1>
-        <p className="text-sm leading-6 text-[#616161]">
+        <p className="text-sm leading-6 text-muted">
           {sent
             ? "Si un compte existe pour cette adresse, un lien de réinitialisation a été envoyé."
             : "Saisissez votre email pour recevoir un lien de réinitialisation."}
@@ -49,14 +49,14 @@ export default function ForgotPasswordPage() {
         {sent ? (
           <Link
             href="/login"
-            className="inline-flex h-12 w-fit items-center justify-center bg-[#333] px-4 text-sm font-semibold text-white"
+            className="inline-flex h-12 w-fit items-center justify-center bg-primary px-4 text-sm font-semibold text-white"
           >
             Retour à la connexion
           </Link>
         ) : (
           <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-medium leading-6 text-[#292929]">
+              <span className="text-sm font-medium leading-6 text-foreground">
                 Adresse email
               </span>
               <input
@@ -67,12 +67,12 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="martin@toasterie.fr"
-                className="h-12 w-full border border-[#c2c2c2] bg-white px-2 text-sm text-[#292929] outline-none placeholder:text-[#9a9a9a] focus:border-[#333]"
+                className="h-12 w-full border border-field-border bg-surface px-2 text-sm text-foreground placeholder:text-muted focus:border-primary"
               />
             </label>
 
             {error ? (
-              <p className="text-sm leading-6 text-[#b42318]" role="alert">
+              <p className="text-sm leading-6 text-danger" role="alert">
                 {error}
               </p>
             ) : null}
@@ -80,7 +80,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={pending}
-              className="h-12 w-fit bg-[#333] px-4 text-sm font-semibold text-white disabled:opacity-60"
+              className="h-12 w-fit bg-primary px-4 text-sm font-semibold text-white disabled:opacity-60"
             >
               {pending ? "Envoi…" : "Envoyer le lien"}
             </button>
@@ -89,12 +89,12 @@ export default function ForgotPasswordPage() {
 
         <Link
           href="/login"
-          className="text-sm font-medium leading-6 text-[#292929] hover:underline"
+          className="text-sm font-medium leading-6 text-foreground hover:underline"
         >
           Retour à la connexion
         </Link>
 
-        <p className="text-xs leading-6 text-[#616161]">
+        <p className="text-xs leading-6 text-muted">
           Accès sécurisé · Authentification Firebase
         </p>
       </div>

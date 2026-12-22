@@ -17,14 +17,14 @@ export default function LoginPage() {
 
   if (loading || user) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-[#f5f5f5] text-sm text-[#616161]">
+      <div className="flex flex-1 items-center justify-center bg-background text-sm text-muted">
         Chargement…
       </div>
     );
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-[#f5f5f5] px-4 py-12">
+    <div className="flex flex-1 items-center justify-center bg-background px-4 py-12">
       <LoginForm />
     </div>
   );
