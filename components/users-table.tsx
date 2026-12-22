@@ -10,7 +10,7 @@ type ListedUser = {
   uid: string;
   email: string | null;
   displayName: string | null;
-  role: Role;
+  role: Role | null;
   disabled: boolean;
 };
 
@@ -156,7 +156,7 @@ export function UsersTable() {
                   <td className="px-4">{entry.email ?? "—"}</td>
                   <td className="px-4">
                     <select
-                      value={entry.role}
+                      value={entry.role ?? ""}
                       disabled={pendingUid === entry.uid}
                       onChange={(event) => {
                         const next = event.target.value;
@@ -164,6 +164,11 @@ export function UsersTable() {
                       }}
                       className="h-10 border border-field-border bg-surface px-2 text-[13px] focus:border-primary disabled:opacity-60"
                     >
+                      {entry.role ? null : (
+                        <option value="" disabled>
+                          Aucun rôle
+                        </option>
+                      )}
                       {ROLES.map((role) => (
                         <option key={role} value={role}>
                           {ROLE_LABELS[role]}

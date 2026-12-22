@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     user?.displayName?.split(" ")[0] ||
     user?.email?.split("@")[0] ||
     "Compte";
-  const roleLabel = role ? ROLE_LABELS[role] : "Employé";
+  const roleLabel = role ? ROLE_LABELS[role] : "Aucun rôle";
 
   const linkClass = (active: boolean) =>
     `flex min-h-12 items-center px-2 text-sm font-medium ${
