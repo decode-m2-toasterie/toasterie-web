@@ -28,7 +28,7 @@ export function RequireAuth({
 
   if (loading || !user || (role && currentRole !== role)) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-[#f5f5f5] text-sm text-[#616161]">
+      <div className="flex flex-1 items-center justify-center bg-background text-sm text-muted">
         Chargement…
       </div>
     );

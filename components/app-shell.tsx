@@ -5,19 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { ROLE_LABELS } from "@/lib/roles";
-
-const NAV_ITEMS = [
-  { href: "/", label: "Dashboard" },
-  { href: null, label: "Commandes" },
-  { href: null, label: "Stock" },
-  { href: null, label: "Produits" },
-  { href: null, label: "Capteurs" },
-  { href: null, label: "Fournisseurs" },
-  { href: null, label: "Notifications" },
-  { href: null, label: "Dépenses" },
-  { href: null, label: "Prévisions" },
-  { href: "/admin", label: "Admin", adminOnly: true },
-] as const;
+import { NAV } from "@/lib/routes";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, role, logout } = useAuth();
@@ -28,71 +16,92 @@ export function AppShell({ children }: { children: ReactNode }) {
     "Compte";
   const roleLabel = role ? ROLE_LABELS[role] : "Employé";
 
+  const linkClass = (active: boolean) =>
+    `flex min-h-12 items-center px-2 text-sm font-medium ${
+      active ? "bg-surface-active" : "hover:bg-surface-subtle"
+    }`;
+
   return (
-    <div className="flex min-h-full bg-[#f5f5f5]">
-      <aside className="flex w-56 shrink-0 flex-col gap-2 bg-[#ebebeb] p-6">
-        <p className="text-2xl font-bold leading-10 text-[#292929]">Toasterie</p>
-        <p className="text-xs leading-6 text-[#292929]">Atelier-boutique · Paris</p>
+    <div className="flex flex-1 flex-col md:flex-row">
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:bg-surface focus:p-4">
+        Aller au contenu
+      </a>
+      <aside className="flex shrink-0 flex-col gap-2 bg-surface-nav p-6 md:w-56">
+        <p className="text-2xl font-bold leading-10">Toasterie</p>
+        <p className="text-xs leading-6">Atelier-boutique · Paris</p>
 
-        <nav className="mt-2 flex flex-col gap-0">
-          {NAV_ITEMS.map((item) => {
-            if ("adminOnly" in item && item.adminOnly && role !== "admin") {
-              return null;
-            }
-
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : Boolean(item.href && pathname.startsWith(item.href));
-
-            if (!item.href) {
-              return (
-                <span
-                  key={item.label}
-                  className="flex h-12 items-center px-2 text-sm font-medium text-[#9a9a9a]"
-                >
-                  {item.label}
-                </span>
-              );
-            }
+        <nav aria-label="Menu principal" className="mt-2 flex flex-col">
+          {NAV.filter((item) => !item.adminOnly || role === "admin").map((item) => {
+            const open =
+              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
 
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex h-12 items-center px-2 text-sm font-medium text-[#292929] ${
-                  active ? "bg-[#ccc]" : "hover:bg-[#e0e0e0]"
-                }`}
-              >
-                {item.label}
-              </Link>
+              <div key={item.href} className="flex flex-col">
+                <Link
+                  href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  className={linkClass(open)}
+                >
+                  {item.label}
+                </Link>
+                {open &&
+                  item.children?.map(([href, label]) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      aria-current={pathname === href ? "page" : undefined}
+                      className={`${linkClass(pathname === href)} pl-6`}
+                    >
+                      {label}
+                    </Link>
+                  ))}
+              </div>
             );
           })}
         </nav>
 
-        <div className="mt-auto text-xs leading-6 text-[#616161]">
+        <div className="mt-auto text-xs leading-6 text-muted">
           <p>Accès selon le rôle</p>
           <p>Employé · Gérant · Admin</p>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-24 items-center justify-between gap-4 border border-[#c2c2c2] bg-white p-4">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#292929]">
+        <header className="flex flex-wrap items-center gap-4 border border-border bg-surface p-4">
+          <input
+            type="search"
+            aria-label="Rechercher dans Toasterie"
+            placeholder="Rechercher dans Toasterie"
+            className="h-12 w-full max-w-[352px] border border-field-border bg-background px-2 text-sm"
+          />
+          <Link href="/notifications" className="mr-auto text-sm font-medium underline">
+            Notifications
+          </Link>
+          <div className="min-w-0 text-xs leading-6">
+            <p className="truncate text-sm font-semibold">
               {displayName} · {roleLabel}
             </p>
-            <p className="text-xs text-[#616161]">{user?.email}</p>
+            <p>
+              <Link href="/compte" className="underline">
+                Compte & Réglages
+              </Link>
+              {" · "}
+              <Link href="/rgpd" className="underline">
+                RGPD
+              </Link>
+            </p>
           </div>
           <button
             type="button"
             onClick={() => logout()}
-            className="h-12 shrink-0 border border-[#c2c2c2] bg-white px-4 text-sm font-medium text-[#292929] hover:bg-[#fafafa]"
+            className="min-h-12 shrink-0 border border-border bg-surface px-4 text-sm font-medium"
           >
             Déconnexion
           </button>
         </header>
-        <div className="flex-1 overflow-auto p-8">{children}</div>
+        <main id="contenu" className="flex flex-1 flex-col p-4 md:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

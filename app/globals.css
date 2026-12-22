@@ -1,17 +1,31 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f5f5f5;
-  --foreground: #292929;
+/* Design System Toasterie (wireframe). Changer le thème = changer ces valeurs. */
+@theme {
+  --color-background: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-surface-nav: #ebebeb;
+  --color-surface-subtle: #e6e6e6;
+  --color-surface-active: #cccccc;
+  --color-foreground: #292929;
+  --color-muted: #616161;
+  --color-primary: #333333;
+  --color-border: #c2c2c2;
+  /* Plus foncé que la maquette : contraste 3:1 exigé sur les champs (WCAG 1.4.11). */
+  --color-field-border: #767676;
+  --color-danger: #b42318;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
