@@ -14,6 +14,11 @@ La documentation à jour vit dans Notion.
 
 Lire ces pages dans Notion avant d’écrire du code métier. La bienveillance prime. En cas d’écart avec le Figma, le code ou une maquette, alerter d’abord le développeur.
 
+## Commits
+
+- Un commit par fonctionnalité.
+- Messages de commit en anglais.
+
 ## Runtime actuel
 
 - Les pages Stock, mouvements, ajustement et seuils lisent l’API.
