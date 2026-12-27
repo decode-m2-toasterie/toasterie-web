@@ -16,7 +16,8 @@ Lire ces pages dans Notion avant d’écrire du code métier. La bienveillance p
 
 ## Runtime actuel
 
-- Les pages métier lisent encore `lib/mockups.ts`, issu du Figma.
+- Les pages Stock, mouvements, ajustement et seuils lisent l’API.
+- Les autres pages métier lisent encore `lib/mockups.ts`, issu du Figma.
 - Le Figma et ces maquettes sont périmés : un seul site, pas de lots.
 - Ne pas brancher ces maquettes comme vérité métier.
 

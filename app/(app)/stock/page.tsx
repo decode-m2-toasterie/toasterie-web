@@ -1,8 +1,7 @@
-import { Mockup } from "@/components/mockup";
-import { stock } from "@/lib/mockups";
+import { StockLivePage } from "@/components/stock-live";
 
 export const metadata = { title: "Stock en temps réel" };
 
 export default function StockPage() {
-  return <Mockup page={stock} />;
+  return <StockLivePage />;
 }

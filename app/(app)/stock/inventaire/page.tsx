@@ -1,8 +1,7 @@
-import { Mockup } from "@/components/mockup";
-import { inventaire } from "@/lib/mockups";
+import { InventaireLivePage } from "@/components/stock-live";
 
 export const metadata = { title: "Ajustement du stock" };
 
 export default function InventairePage() {
-  return <Mockup page={inventaire} />;
+  return <InventaireLivePage />;
 }

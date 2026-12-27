@@ -1,8 +1,7 @@
-import { Mockup } from "@/components/mockup";
-import { mouvements } from "@/lib/mockups";
+import { MouvementsLivePage } from "@/components/stock-live";
 
 export const metadata = { title: "Historique des mouvements" };
 
 export default function MouvementsPage() {
-  return <Mockup page={mouvements} />;
+  return <MouvementsLivePage />;
 }
