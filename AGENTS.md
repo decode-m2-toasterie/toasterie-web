@@ -14,9 +14,15 @@ La documentation à jour vit dans Notion.
 
 Lire ces pages dans Notion avant d’écrire du code métier. La bienveillance prime. En cas d’écart avec le Figma, le code ou une maquette, alerter d’abord le développeur.
 
+## Commits
+
+- Un commit par fonctionnalité.
+- Messages de commit en anglais.
+
 ## Runtime actuel
 
-- Les pages métier lisent encore `lib/mockups.ts`, issu du Figma.
+- Les pages Stock, mouvements, ajustement et seuils lisent l’API.
+- Les autres pages métier lisent encore `lib/mockups.ts`, issu du Figma.
 - Le Figma et ces maquettes sont périmés : un seul site, pas de lots.
 - Ne pas brancher ces maquettes comme vérité métier.
 

@@ -5,12 +5,18 @@ export function Button({
   children,
   href,
   variant = "primary",
+  type = "button",
+  disabled,
+  onClick,
 }: {
   children: ReactNode;
   href?: string;
   variant?: "primary" | "secondary";
+  type?: "button" | "submit";
+  disabled?: boolean;
+  onClick?: () => void;
 }) {
-  const className = `inline-flex min-h-12 items-center justify-center px-4 text-sm font-semibold ${
+  const className = `inline-flex min-h-12 items-center justify-center px-4 text-sm font-semibold disabled:opacity-50 ${
     variant === "primary"
       ? "bg-primary text-white"
       : "border border-border bg-surface text-foreground"
@@ -21,7 +27,7 @@ export function Button({
       {children}
     </Link>
   ) : (
-    <button type="button" className={className}>
+    <button type={type} className={className} disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );
