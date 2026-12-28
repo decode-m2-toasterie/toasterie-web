@@ -16,11 +16,7 @@ export function Button({
   disabled?: boolean;
   onClick?: () => void;
 }) {
-  const className = `inline-flex min-h-12 items-center justify-center px-4 text-sm font-semibold disabled:opacity-50 ${
-    variant === "primary"
-      ? "bg-primary text-white"
-      : "border border-border bg-surface text-foreground"
-  }`;
+  const className = variant === "primary" ? "btn-primary" : "btn-secondary";
 
   return href ? (
     <Link href={href} className={className}>
@@ -50,8 +46,7 @@ export function Field({
   type?: string;
 }) {
   const id = useId();
-  const className =
-    "h-12 w-full border border-field-border bg-surface px-2 text-sm text-foreground";
+  const className = "control w-full";
 
   return (
     <div className="flex min-w-0 flex-1 basis-60 flex-col gap-2">
@@ -78,7 +73,7 @@ export function Field({
 
 export function StatusBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex min-h-8 items-center bg-surface-subtle px-2 text-xs font-medium">
+    <span className="badge">
       {children}
     </span>
   );
@@ -96,7 +91,7 @@ export function Card({
   return (
     <section
       className={`flex flex-1 basis-60 flex-col gap-4 p-6 ${
-        subtle ? "bg-surface-subtle" : "border border-border bg-surface"
+        subtle ? "rounded-card bg-surface-subtle" : "panel"
       }`}
     >
       <h2 className="text-xl font-semibold">{title}</h2>
@@ -120,7 +115,7 @@ export function DataTable({
   badge?: boolean;
 }) {
   return (
-    <div className="overflow-x-auto border border-border bg-surface">
+    <div className="panel overflow-x-auto">
       <table aria-label={label} className="min-w-full text-left text-[13px]">
         <thead className="bg-surface-subtle">
           <tr className="h-14">

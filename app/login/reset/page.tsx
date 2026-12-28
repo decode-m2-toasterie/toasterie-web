@@ -7,8 +7,8 @@ export const metadata = { title: "Nouveau mot de passe" };
 export default function ResetPasswordPage() {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <div className="flex w-full max-w-[480px] flex-col items-start gap-6 border border-border bg-surface p-8">
-        <p className="text-[32px] font-bold leading-10">Toasterie</p>
+      <div className="flex w-full max-w-[480px] flex-col items-start gap-6 panel p-8">
+        <p className="font-display text-[32px] font-bold leading-10 text-primary">Toasterie</p>
         <h1 className="text-2xl font-semibold">Nouveau mot de passe</h1>
         <p className="text-sm text-muted">Choisissez un mot de passe d’au moins 12 caractères.</p>
         <div className="flex w-full flex-col gap-6 [&>div]:basis-auto">

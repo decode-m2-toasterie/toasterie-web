@@ -33,8 +33,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="flex flex-1 items-center justify-center bg-background px-4 py-12">
-      <div className="flex w-full max-w-[480px] flex-col gap-6 border border-border bg-surface p-8">
-        <p className="text-[32px] font-bold leading-10 text-foreground">
+      <div className="flex w-full max-w-[480px] flex-col gap-6 panel p-8">
+        <p className="font-display text-[32px] font-bold leading-10 text-primary">
           Toasterie
         </p>
         <h1 className="text-2xl font-semibold leading-10 text-foreground">
@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
         {sent ? (
           <Link
             href="/login"
-            className="inline-flex h-12 w-fit items-center justify-center bg-primary px-4 text-sm font-semibold text-white"
+            className="btn-primary w-fit"
           >
             Retour à la connexion
           </Link>
@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="martin@toasterie.fr"
-                className="h-12 w-full border border-field-border bg-surface px-2 text-sm text-foreground placeholder:text-muted focus:border-primary"
+                className="control w-full"
               />
             </label>
 
@@ -80,7 +80,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={pending}
-              className="h-12 w-fit bg-primary px-4 text-sm font-semibold text-white disabled:opacity-60"
+              className="btn-primary w-fit"
             >
               {pending ? "Envoi…" : "Envoyer le lien"}
             </button>

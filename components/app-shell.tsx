@@ -17,8 +17,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const roleLabel = role ? ROLE_LABELS[role] : "Aucun rôle";
 
   const linkClass = (active: boolean) =>
-    `flex min-h-12 items-center px-2 text-sm font-medium ${
-      active ? "bg-surface-active" : "hover:bg-surface-subtle"
+    `flex min-h-12 items-center rounded-control px-3 text-sm font-semibold ${
+      active ? "bg-surface-active" : "hover:bg-surface"
     }`;
 
   return (
@@ -27,10 +27,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         Aller au contenu
       </a>
       <aside className="flex shrink-0 flex-col gap-2 bg-surface-nav p-6 md:w-56">
-        <p className="text-2xl font-bold leading-10">Toasterie</p>
+        <p className="font-display text-3xl font-bold leading-10 text-primary">Toasterie</p>
         <p className="text-xs leading-6">Atelier-boutique · Paris</p>
 
-        <nav aria-label="Menu principal" className="mt-2 flex flex-col">
+        <nav aria-label="Menu principal" className="mt-2 flex flex-col gap-1">
           {NAV.filter((item) => !item.adminOnly || role === "admin").map((item) => {
             const open =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -67,12 +67,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center gap-4 border border-border bg-surface p-4">
+        <header className="flex flex-wrap items-center gap-4 border-b border-border bg-surface p-4">
           <input
             type="search"
             aria-label="Rechercher dans Toasterie"
             placeholder="Rechercher dans Toasterie"
-            className="h-12 w-full max-w-[352px] border border-field-border bg-background px-2 text-sm"
+            className="control w-full max-w-[352px]"
           />
           <Link href="/notifications" className="mr-auto text-sm font-medium underline">
             Notifications
@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => logout()}
-            className="min-h-12 shrink-0 border border-border bg-surface px-4 text-sm font-medium"
+            className="btn-secondary shrink-0"
           >
             Déconnexion
           </button>

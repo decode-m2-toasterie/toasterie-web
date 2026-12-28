@@ -15,8 +15,7 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
-const fieldClass =
-  "h-12 w-full border border-field-border bg-surface px-2 text-sm text-foreground";
+const fieldClass = "control w-full";
 
 function SiteSelect({
   value,
@@ -26,7 +25,7 @@ function SiteSelect({
   onChange: (site: SiteId) => void;
 }) {
   return (
-    <label className="flex min-w-0 flex-1 basis-60 flex-col gap-2 text-sm font-medium">
+    <label className="flex min-w-60 grow flex-col gap-2 text-sm font-medium">
       Site
       <select
         className={fieldClass}
@@ -247,9 +246,11 @@ export function InventaireLivePage() {
               ))}
             </select>
           </label>
-          <Card title="Quantité actuelle" subtle>
-            <p className="text-2xl font-semibold">{selected?.quantity ?? "—"}</p>
-          </Card>
+          <div className="flex">
+            <Card title="Quantité actuelle" subtle>
+              <p className="text-2xl font-semibold">{selected?.quantity ?? "—"}</p>
+            </Card>
+          </div>
           <label className="flex flex-col gap-2 text-sm font-medium">
             Nouvelle quantité
             <input

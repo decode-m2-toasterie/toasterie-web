@@ -1,31 +1,76 @@
 @import "tailwindcss";
 
-/* Design System Toasterie (wireframe). Changer le thème = changer ces valeurs. */
+/*
+ * Design system Toasterie — univers du pain.
+ * Changer le thème  = changer les jetons ci-dessous.
+ * Changer une forme = changer les classes partagées en bas de fichier.
+ * Polices : déclarées dans app/layout.tsx.
+ */
 @theme {
-  --color-background: #f5f5f5;
-  --color-surface: #ffffff;
-  --color-surface-nav: #ebebeb;
-  --color-surface-subtle: #e6e6e6;
-  --color-surface-active: #cccccc;
-  --color-foreground: #292929;
-  --color-muted: #616161;
-  --color-primary: #333333;
-  --color-border: #c2c2c2;
-  /* Plus foncé que la maquette : contraste 3:1 exigé sur les champs (WCAG 1.4.11). */
-  --color-field-border: #767676;
-  --color-danger: #b42318;
+  /* Farine, mie, croûte, seigle */
+  --color-background: #faf5ea;        /* farine */
+  --color-surface: #fffdf9;           /* mie */
+  --color-surface-nav: #f0e3ca;       /* pâte */
+  --color-surface-subtle: #f3e9d6;
+  --color-surface-active: #e5cd9f;    /* blé */
+  --color-foreground: #2e1f16;        /* seigle */
+  --color-muted: #69533f;
+  --color-primary: #8a4513;           /* croûte */
+  --color-primary-hover: #6b340c;     /* croûte bien cuite */
+  --color-on-primary: #fffdf9;
+  --color-border: #dcc8a4;
+  /* Contraste 3:1 exigé sur les champs (WCAG 1.4.11). */
+  --color-field-border: #8b7055;
+  --color-danger: #a3241a;
+
+  --radius-control: 0.5rem;
+  --radius-card: 1rem;
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+/* Classes partagées */
+
+@utility btn-primary {
+  @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-control bg-primary px-4 text-sm font-bold text-on-primary hover:bg-primary-hover disabled:opacity-60;
+}
+
+@utility btn-secondary {
+  @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-control border border-field-border bg-surface px-4 text-sm font-bold text-foreground hover:bg-surface-subtle disabled:opacity-60;
+}
+
+@utility control {
+  @apply min-h-12 rounded-control border border-field-border bg-surface px-3 text-sm text-foreground placeholder:text-muted;
+}
+
+@utility panel {
+  @apply rounded-card border border-border bg-surface;
+}
+
+@utility badge {
+  @apply inline-flex min-h-8 items-center rounded-full bg-surface-active px-3 text-xs font-bold;
 }
