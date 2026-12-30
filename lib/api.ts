@@ -21,6 +21,7 @@ export type Stock = {
   category: string;
   unit: string;
   location: string;
+  active?: boolean;
   quantity: number;
   reserved: number;
   onOrderQty: number;

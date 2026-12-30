@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Card, DataTable, PageHeader, StatusBadge } from "@/components/ui";
 import {
   api,
@@ -14,6 +14,8 @@ import {
   type Threshold,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { filterStock, level } from "@/lib/stock";
+import { useLive } from "@/lib/use-live";
 
 const fieldClass =
   "h-12 w-full border border-field-border bg-surface px-2 text-sm text-foreground";
@@ -84,22 +86,54 @@ function Status({ loading, error, children }: { loading: boolean; error: string 
   return children;
 }
 
+/** Libellés des référentiels, lisibles par l'API seulement. Sans eux, l'identifiant s'affiche. */
+function useLabels(kind: "categories" | "locations") {
+  const { data } = useLoad(
+    () => api<{ items: { id: string; label: string }[] }>(`/referentials/${kind}`),
+    kind,
+  );
+  return Object.fromEntries((data?.items ?? []).map((item) => [item.id, item.label]));
+}
+
+function FilterSelect({
+  label,
+  all,
+  labels,
+  value,
+  onChange,
+}: {
+  label: string;
+  all: string;
+  labels: Record<string, string>;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="flex min-w-0 flex-1 basis-60 flex-col gap-2 text-sm font-medium">
+      {label}
+      <select className={fieldClass} value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="">{all}</option>
+        {Object.entries(labels).map(([id, text]) => (
+          <option key={id} value={id}>{text}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function StockLivePage() {
   const [siteId, setSiteId] = useState<SiteId>("hangar");
-  const stock = useLoad(
-    () => api<{ items: Stock[] }>(`/stock?siteId=${siteId}`),
-    `stock:${siteId}`,
-  );
-  const lots = useLoad(
-    () => api<{ items: Lot[] }>(`/lots?siteId=${siteId}`),
-    `lots:${siteId}`,
-  );
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [location, setLocation] = useState("");
+  const stock = useLive<Stock>("stock", siteId);
+  const lots = useLive<Lot>("lots", siteId);
+  const categories = useLabels("categories");
+  const locations = useLabels("locations");
 
-  const names = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const item of stock.data?.items ?? []) map.set(item.productId, item.productName);
-    return map;
-  }, [stock.data]);
+  const visible = filterStock(stock.items, { search, category, location });
+  const names = new Map(visible.map((item) => [item.productId, item.productName]));
+  const visibleLots = lots.items.filter((lot) => names.has(lot.productId));
 
   return (
     <div className="flex flex-col gap-6">
@@ -109,21 +143,45 @@ export function StockLivePage() {
       <p className="text-sm text-muted">
         Le lot porte la quantité. Le stock produit est la somme des lots actifs.
       </p>
-      <SiteSelect value={siteId} onChange={setSiteId} />
+      <div className="flex flex-wrap gap-4">
+        <label className="flex min-w-0 flex-1 basis-60 flex-col gap-2 text-sm font-medium">
+          Rechercher
+          <input
+            className={fieldClass}
+            type="search"
+            placeholder="Nom ou référence produit"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <SiteSelect value={siteId} onChange={setSiteId} />
+        <FilterSelect label="Catégorie" all="Toutes les catégories" labels={categories} value={category} onChange={setCategory} />
+        <FilterSelect label="Emplacement" all="Tous les emplacements" labels={locations} value={location} onChange={setLocation} />
+      </div>
+      {/* Toujours présent : un lecteur d’écran annonce alors ses changements. */}
+      <p role="status" className="text-sm">
+        {!stock.loading && !stock.error && (
+          <StatusBadge>{stock.live ? "En direct" : "Hors ligne"}</StatusBadge>
+        )}
+      </p>
       <Status loading={stock.loading} error={stock.error}>
-        <DataTable
-          label="Projection de stock"
-          badge={false}
-          columns={["Produit", "Quantité", "Réservé", "En commande", "Disponible", "Unité"]}
-          rows={(stock.data?.items ?? []).map((item) => [
-            item.productName,
-            String(item.quantity),
-            String(item.reserved),
-            String(item.onOrderQty),
-            String(item.available),
-            item.unit,
-          ])}
-        />
+        {visible.length === 0 ? (
+          <p className="text-sm text-muted">Aucun produit à afficher.</p>
+        ) : (
+          <DataTable
+            label="Projection de stock"
+            columns={["Produit", "Quantité", "Réservé", "En commande", "Disponible", "Unité", "État"]}
+            rows={visible.map((item) => [
+              item.productName,
+              String(item.quantity),
+              String(item.reserved),
+              String(item.onOrderQty),
+              String(item.available),
+              item.unit,
+              level(item),
+            ])}
+          />
+        )}
       </Status>
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold">Lots</h2>
@@ -131,10 +189,10 @@ export function StockLivePage() {
           <DataTable
             label="Lots du site"
             columns={["Lot", "Produit", "Emplacement", "Quantité", "Statut"]}
-            rows={(lots.data?.items ?? []).map((lot) => [
+            rows={visibleLots.map((lot) => [
               lot.code,
               names.get(lot.productId) ?? lot.productId,
-              lot.emplacementId,
+              locations[lot.emplacementId] ?? lot.emplacementId,
               String(lot.quantity),
               lot.status,
             ])}
@@ -145,33 +203,77 @@ export function StockLivePage() {
   );
 }
 
+type MovementPage = { items: Movement[]; nextCursor: string | null };
+
+/** Historique lu par l'API (pas de règle Firestore), relu à chaque changement du stock. */
+function MovementList({ siteId }: { siteId: SiteId }) {
+  const stock = useLive<Stock & { updatedAt?: { toMillis: () => number } }>("stock", siteId);
+  const lots = useLive<Lot>("lots", siteId);
+  const version = Math.max(0, ...stock.items.map((item) => item.updatedAt?.toMillis() ?? 0));
+  const [pages, setPages] = useState(1);
+  const [data, setData] = useState<MovementPage | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    // ponytail: relit toutes les pages affichées ; paginer par ajout si l'historique consulté grossit.
+    async function load() {
+      const items: Movement[] = [];
+      let nextCursor: string | null = null;
+      for (let page = 0; page < pages; page++) {
+        const result: MovementPage = await api<MovementPage>(
+          `/stock/movements?siteId=${siteId}${nextCursor ? `&cursor=${nextCursor}` : ""}`,
+        );
+        items.push(...result.items);
+        nextCursor = result.nextCursor;
+        if (!nextCursor) break;
+      }
+      if (cancelled) return;
+      setData({ items, nextCursor });
+      setError(null);
+    }
+    load().catch((cause: unknown) => {
+      if (!cancelled) setError(cause instanceof ApiError ? cause.message : "Chargement impossible");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [siteId, pages, version]);
+
+  const names = new Map(stock.items.map((item) => [item.productId, item.productName]));
+  const codes = new Map(lots.items.map((lot) => [lot.id, lot.code]));
+
+  return (
+    <Status loading={!data && !error} error={error}>
+      <DataTable
+        label="Mouvements"
+        badge={false}
+        columns={["Date", "Lot", "Produit", "Type", "Avant", "Après", "Delta"]}
+        rows={(data?.items ?? []).map((item) => [
+          new Date(item.createdAt).toLocaleString("fr-FR"),
+          item.lotId ? (codes.get(item.lotId) ?? item.lotId) : "—",
+          names.get(item.productId) ?? item.productId,
+          item.type,
+          String(item.before),
+          String(item.after),
+          String(item.delta),
+        ])}
+      />
+      {data?.nextCursor && (
+        <Button variant="secondary" onClick={() => setPages(pages + 1)}>Voir plus</Button>
+      )}
+    </Status>
+  );
+}
+
 export function MouvementsLivePage() {
   const [siteId, setSiteId] = useState<SiteId>("hangar");
-  const movements = useLoad(
-    () => api<{ items: Movement[] }>(`/stock/movements?siteId=${siteId}`),
-    `movements:${siteId}`,
-  );
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow="Stock" breadcrumb="Toasterie / Stock" title="Historique des mouvements" />
       <SiteSelect value={siteId} onChange={setSiteId} />
-      <Status loading={movements.loading} error={movements.error}>
-        <DataTable
-          label="Mouvements"
-          badge={false}
-          columns={["Date", "Lot", "Produit", "Type", "Avant", "Après", "Delta"]}
-          rows={(movements.data?.items ?? []).map((item) => [
-            new Date(item.createdAt).toLocaleString("fr-FR"),
-            item.lotId ?? "—",
-            item.productId,
-            item.type,
-            String(item.before),
-            String(item.after),
-            String(item.delta),
-          ])}
-        />
-      </Status>
+      <MovementList key={siteId} siteId={siteId} />
     </div>
   );
 }
@@ -180,37 +282,49 @@ export function InventaireLivePage() {
   const { role } = useAuth();
   const canWrite = role === "employee" || role === "manager";
   const [siteId, setSiteId] = useState<SiteId>("magasin");
-  const lots = useLoad(
-    () => api<{ items: Lot[] }>(`/lots?siteId=${siteId}&status=actif`),
-    `lots-actifs:${siteId}`,
-  );
+  const lots = useLive<Lot>("lots", siteId);
   const [lotId, setLotId] = useState("");
-  const [quantityAfter, setQuantityAfter] = useState("");
+  // La saisie appartient à un lot : si celui-ci disparaît, elle ne passe pas sur un autre.
+  const [draft, setDraft] = useState<{ lotId: string; value: string } | null>(null);
+  const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const items = lots.data?.items ?? [];
-  const selectedId = lotId || items[0]?.id || "";
-  const selected = items.find((lot) => lot.id === selectedId);
+  // Même saisie renvoyée après une coupure = même clé, donc un seul mouvement.
+  const idempotencyKey = useRef<string | null>(null);
+  const items = lots.items.filter((lot) => lot.status === "actif");
+  const selected = items.find((lot) => lot.id === lotId) ?? items[0];
+  const value = draft && draft.lotId === selected?.id ? draft.value : String(selected?.quantity ?? "");
+
+  function reset() {
+    idempotencyKey.current = null;
+    setMessage(null);
+    setError(null);
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (!selected) return;
     setMessage(null);
     setError(null);
+    setPending(true);
     try {
+      idempotencyKey.current ??= crypto.randomUUID();
       await api("/stock/movements", {
         method: "POST",
-        headers: { "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Idempotency-Key": idempotencyKey.current },
         body: JSON.stringify({
-          lotId: selectedId,
+          lotId: selected.id,
           type: "ajustement",
-          quantityAfter: Number(quantityAfter || selected?.quantity || 0),
+          quantityAfter: Number(value),
         }),
       });
+      idempotencyKey.current = null;
+      setDraft(null);
       setMessage("Ajustement enregistré.");
-      const refreshed = await api<{ items: Lot[] }>(`/lots?siteId=${siteId}&status=actif`);
-      lots.setData(refreshed);
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Enregistrement impossible");
+    } finally {
+      setPending(false);
     }
   }
 
@@ -223,7 +337,8 @@ export function InventaireLivePage() {
         onChange={(site) => {
           setSiteId(site);
           setLotId("");
-          setQuantityAfter("");
+          setDraft(null);
+          reset();
         }}
       />
       {!canWrite && <p className="text-sm text-muted">Seul un employé ou un gérant peut ajuster un lot.</p>}
@@ -233,11 +348,11 @@ export function InventaireLivePage() {
             Lot
             <select
               className={fieldClass}
-              value={selectedId}
+              value={selected?.id ?? ""}
               onChange={(event) => {
-                const next = items.find((lot) => lot.id === event.target.value);
                 setLotId(event.target.value);
-                setQuantityAfter(next ? String(next.quantity) : "");
+                setDraft(null);
+                reset();
               }}
             >
               {items.map((lot) => (
@@ -257,12 +372,15 @@ export function InventaireLivePage() {
               type="number"
               min={0}
               step="any"
-              value={quantityAfter || (selected ? String(selected.quantity) : "")}
-              onChange={(event) => setQuantityAfter(event.target.value)}
+              value={value}
+              onChange={(event) => {
+                if (selected) setDraft({ lotId: selected.id, value: event.target.value });
+                reset();
+              }}
               required
             />
           </label>
-          {canWrite && <Button type="submit">Enregistrer</Button>}
+          {canWrite && <Button type="submit" disabled={pending || !selected}>Enregistrer</Button>}
         </form>
       </Status>
       {message && <StatusBadge>{message}</StatusBadge>}
@@ -270,6 +388,8 @@ export function InventaireLivePage() {
     </div>
   );
 }
+
+const NO_THRESHOLD: Threshold = { minStock: 0, reorderPoint: 0, defaultOrderQuantity: 0 };
 
 export function SeuilsLivePage() {
   const { role } = useAuth();
@@ -281,15 +401,11 @@ export function SeuilsLivePage() {
   const thresholds = useLoad(
     () => canEdit && selectedProductId
       ? api<Threshold>(`/products/${selectedProductId}/thresholds?siteId=${siteId}`)
-      : Promise.resolve({ minStock: 0, reorderPoint: 0, defaultOrderQuantity: 0 }),
+      : Promise.resolve(NO_THRESHOLD),
     `seuils:${canEdit}:${selectedProductId}:${siteId}`,
   );
-  const [draft, setDraft] = useState<Threshold | null>(null);
-  const threshold = draft ?? thresholds.data ?? {
-    minStock: 0,
-    reorderPoint: 0,
-    defaultOrderQuantity: 0,
-  };
+  const [draft, setDraft] = useState<Partial<Record<keyof Threshold, string>>>({});
+  const threshold = thresholds.data ?? NO_THRESHOLD;
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -300,10 +416,14 @@ export function SeuilsLivePage() {
     try {
       const saved = await api<Threshold>(`/products/${selectedProductId}/thresholds?siteId=${siteId}`, {
         method: "PUT",
-        body: JSON.stringify(threshold),
+        body: JSON.stringify({
+          minStock: Number(draft.minStock ?? threshold.minStock),
+          reorderPoint: Number(draft.reorderPoint ?? threshold.reorderPoint),
+          defaultOrderQuantity: Number(draft.defaultOrderQuantity ?? threshold.defaultOrderQuantity),
+        }),
       });
       thresholds.setData(saved);
-      setDraft(null);
+      setDraft({});
       setMessage("Seuils enregistrés.");
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Enregistrement impossible");
@@ -320,7 +440,9 @@ export function SeuilsLivePage() {
           value={siteId}
           onChange={(site) => {
             setSiteId(site);
-            setDraft(null);
+            setDraft({});
+            setMessage(null);
+            setError(null);
           }}
         />
         <label className="flex min-w-0 flex-1 basis-60 flex-col gap-2 text-sm font-medium">
@@ -330,7 +452,9 @@ export function SeuilsLivePage() {
             value={selectedProductId}
             onChange={(event) => {
               setProductId(event.target.value);
-              setDraft(null);
+              setDraft({});
+              setMessage(null);
+              setError(null);
             }}
           >
             {(products.data?.items ?? []).map((product) => (
@@ -354,11 +478,8 @@ export function SeuilsLivePage() {
                   type="number"
                   min={0}
                   step="any"
-                  value={threshold[key]}
-                  onChange={(event) => setDraft({
-                    ...threshold,
-                    [key]: Number(event.target.value),
-                  })}
+                  value={draft[key] ?? threshold[key]}
+                  onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
                   required
                 />
               </label>

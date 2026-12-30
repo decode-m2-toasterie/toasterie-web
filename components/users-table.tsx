@@ -23,25 +23,13 @@ export function UsersTable() {
   const [error, setError] = useState<string | null>(null);
   const [pendingUid, setPendingUid] = useState<string | null>(null);
 
-  async function loadUsers() {
-    setLoading(true);
-    setError(null);
-    try {
-      const callable = httpsCallable(functions, "listUsers");
-      const result = await callable({});
-      const payload = result.data as { users: ListedUser[] };
-      setUsers(payload.users);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Impossible de charger les comptes.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    void loadUsers();
+    httpsCallable(functions, "listUsers")({})
+      .then((result) => setUsers((result.data as { users: ListedUser[] }).users))
+      .catch((err: unknown) =>
+        setError(err instanceof Error ? err.message : "Impossible de charger les comptes."),
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   const filtered = useMemo(() => {
