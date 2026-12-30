@@ -58,8 +58,8 @@ export function LoginForm() {
   }
 
   return (
-    <div className="flex w-full max-w-[480px] flex-col gap-6 border border-border bg-surface p-8">
-      <p className="text-[32px] font-bold leading-10 text-foreground">Toasterie</p>
+    <div className="flex w-full max-w-[480px] flex-col gap-6 panel p-8">
+      <p className="font-display text-[32px] font-bold leading-10 text-primary">Toasterie</p>
       <h1 className="text-2xl font-semibold leading-10 text-foreground">
         Connexion
       </h1>
@@ -80,7 +80,7 @@ export function LoginForm() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="martin@toasterie.fr"
-            className="h-12 w-full border border-field-border bg-surface px-2 text-sm text-foreground placeholder:text-muted focus:border-primary"
+            className="control w-full"
           />
         </label>
 
@@ -96,7 +96,7 @@ export function LoginForm() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="••••••••••••"
-            className="h-12 w-full border border-field-border bg-surface px-2 text-sm text-foreground placeholder:text-muted focus:border-primary"
+            className="control w-full"
           />
         </label>
 
@@ -109,7 +109,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={pending !== null}
-          className="h-12 bg-primary px-4 text-sm font-semibold text-white transition-opacity disabled:opacity-60"
+          className="btn-primary"
         >
           {pending === "email" ? "Connexion…" : "Se connecter"}
         </button>
@@ -125,7 +125,7 @@ export function LoginForm() {
         type="button"
         onClick={handleGoogle}
         disabled={pending !== null}
-        className="flex h-12 items-center justify-center gap-3 border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-background disabled:opacity-60"
+        className="btn-secondary"
       >
         <GoogleIcon />
         {pending === "google" ? "Connexion…" : "Continuer avec Google"}

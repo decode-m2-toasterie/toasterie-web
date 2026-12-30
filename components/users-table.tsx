@@ -80,7 +80,7 @@ export function UsersTable() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Nom ou adresse email"
-            className="h-12 border border-field-border bg-surface px-2 text-sm text-foreground focus:border-primary"
+            className="control"
           />
         </label>
         <label className="flex w-full max-w-xs flex-col gap-2">
@@ -91,7 +91,7 @@ export function UsersTable() {
               const value = event.target.value;
               setRoleFilter(value === "all" ? "all" : (value as Role));
             }}
-            className="h-12 border border-field-border bg-surface px-2 text-sm text-foreground focus:border-primary"
+            className="control"
           >
             <option value="all">Tous les rôles</option>
             {ROLES.map((role) => (
@@ -109,7 +109,7 @@ export function UsersTable() {
         </p>
       ) : null}
 
-      <div className="overflow-x-auto border border-border bg-surface">
+      <div className="panel overflow-x-auto">
         <table className="min-w-full text-left text-[13px] text-foreground">
           <thead className="bg-surface-subtle">
             <tr className="h-14">
@@ -150,7 +150,7 @@ export function UsersTable() {
                         const next = event.target.value;
                         if (isRole(next)) void onRoleChange(entry.uid, next);
                       }}
-                      className="h-10 border border-field-border bg-surface px-2 text-[13px] focus:border-primary disabled:opacity-60"
+                      className="control min-h-10 text-[13px] disabled:opacity-60"
                     >
                       {entry.role ? null : (
                         <option value="" disabled>
@@ -165,7 +165,7 @@ export function UsersTable() {
                     </select>
                   </td>
                   <td className="px-4">
-                    <span className="inline-flex h-8 items-center bg-surface-subtle px-2 text-xs font-medium">
+                    <span className="badge">
                       {entry.disabled ? "Suspendu" : "Actif"}
                     </span>
                   </td>
